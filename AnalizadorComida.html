@@ -267,40 +267,40 @@
     <script>
         let currentImage = null;
         
-        // Base de datos simplificada de calorías por 100g
+        
         const calorieDatabase = {
-            // Carnes
+           
             'pollo': 165, 'pechuga de pollo': 165, 'muslo de pollo': 209,
             'carne': 250, 'bistec': 250, 'carne de res': 250,
             'cerdo': 242, 'jamón': 145,
             'pescado': 206, 'salmón': 208, 'atún': 132,
             
-            // Carbohidratos
+            
             'arroz': 130, 'pasta': 131, 'pan': 265,
             'papa': 77, 'patata': 77, 'papas fritas': 365,
             'quinoa': 120, 'avena': 68,
             
-            // Vegetales
+            
             'brócoli': 34, 'zanahoria': 41, 'tomate': 18,
             'lechuga': 15, 'cebolla': 40, 'pimiento': 31,
             'espinaca': 23, 'apio': 16,
             
-            // Frutas
+            
             'manzana': 52, 'banana': 89, 'plátano': 89,
             'naranja': 47, 'fresa': 32, 'uva': 69,
             
-            // Lácteos
+           
             'leche': 42, 'queso': 113, 'yogur': 59,
             'mantequilla': 717,
             
-            // Otros
+            
             'huevo': 155, 'aceite': 884, 'azúcar': 387,
             'chocolate': 546, 'helado': 207,
             'pizza': 266, 'hamburguesa': 295,
             'ensalada': 20, 'sopa': 36
         };
 
-        // Configurar eventos
+        
         const fileInput = document.getElementById('fileInput');
         const uploadArea = document.getElementById('uploadArea');
         const previewContainer = document.getElementById('previewContainer');
@@ -310,7 +310,7 @@
         const loading = document.getElementById('loading');
         const results = document.getElementById('results');
 
-        // Drag and drop
+        
         uploadArea.addEventListener('click', (e) => {
             e.preventDefault();
             fileInput.click();
@@ -332,7 +332,7 @@
         fileInput.addEventListener('change', handleFileSelect);
         analyzeBtn.addEventListener('click', analyzeImage);
         
-        // Configurar cámara
+        
         cameraBtn.addEventListener('click', (e) => {
             e.preventDefault();
             const newInput = document.createElement('input');
@@ -376,7 +376,7 @@
                 return;
             }
 
-            // Mostrar mensaje de carga
+            
             previewContainer.style.display = 'block';
             previewImage.src = '';
             previewImage.alt = 'Cargando imagen...';
@@ -390,7 +390,7 @@
                 previewImage.alt = 'Vista previa de la imagen';
                 results.style.display = 'none';
                 
-                // Scroll hasta la imagen
+                
                 previewContainer.scrollIntoView({ behavior: 'smooth' });
             };
             
@@ -409,15 +409,15 @@
             results.style.display = 'none';
             analyzeBtn.disabled = true;
 
-            // Simular análisis (en una aplicación real usarías una API de visión por computadora)
+           
             await simulateAnalysis();
         }
 
         async function simulateAnalysis() {
-            // Simular tiempo de procesamiento
+            
             await new Promise(resolve => setTimeout(resolve, 2000));
 
-            // Simular detección de alimentos (esto sería reemplazado por una API real)
+           
             const detectedFoods = simulateFoodDetection();
             
             let totalCalories = 0;
@@ -440,7 +440,7 @@
         }
 
         function simulateFoodDetection() {
-            // Simular detección de alimentos (en una app real esto vendría de una API de IA)
+           
             const possibleFoods = [
                 { name: 'Arroz', portion: 1.5 },
                 { name: 'Pollo', portion: 1.2 },
@@ -449,7 +449,7 @@
                 { name: 'Aceite', portion: 0.1 }
             ];
             
-            // Seleccionar aleatoriamente 2-4 alimentos
+         
             const numFoods = Math.floor(Math.random() * 3) + 2;
             return possibleFoods.slice(0, numFoods);
         }
@@ -494,7 +494,7 @@
             errorDiv.className = 'error';
             errorDiv.innerHTML = `<strong>❌ Error:</strong> ${message}`;
             
-            // Remover errores anteriores
+            
             const existingError = document.querySelector('.error');
             if (existingError) {
                 existingError.remove();
@@ -502,7 +502,7 @@
             
             document.querySelector('.container').insertBefore(errorDiv, previewContainer);
             
-            // Remover después de 5 segundos
+            
             setTimeout(() => {
                 if (errorDiv.parentNode) {
                     errorDiv.remove();
@@ -510,19 +510,19 @@
             }, 5000);
         }
 
-        // Función para probar con imagen de ejemplo
+       
         function testWithSampleImage() {
-            // Crear una imagen de ejemplo usando canvas
+            
             const canvas = document.createElement('canvas');
             canvas.width = 400;
             canvas.height = 300;
             const ctx = canvas.getContext('2d');
             
-            // Fondo
+          
             ctx.fillStyle = '#f0f0f0';
             ctx.fillRect(0, 0, 400, 300);
             
-            // Plato
+           
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
             ctx.ellipse(200, 200, 150, 120, 0, 0, 2 * Math.PI);
@@ -531,19 +531,19 @@
             ctx.lineWidth = 2;
             ctx.stroke();
             
-            // Arroz (fondo amarillo)
+            
             ctx.fillStyle = '#f4e4a6';
             ctx.beginPath();
             ctx.ellipse(160, 180, 60, 40, 0, 0, 2 * Math.PI);
             ctx.fill();
             
-            // Pollo (naranja)
+            
             ctx.fillStyle = '#d2691e';
             ctx.beginPath();
             ctx.ellipse(240, 160, 40, 30, 0, 0, 2 * Math.PI);
             ctx.fill();
             
-            // Brócoli (verde)
+            
             ctx.fillStyle = '#228b22';
             ctx.beginPath();
             ctx.ellipse(180, 220, 25, 20, 0, 0, 2 * Math.PI);
@@ -553,7 +553,7 @@
             ctx.ellipse(220, 210, 20, 15, 0, 0, 2 * Math.PI);
             ctx.fill();
             
-            // Texto
+            
             ctx.fillStyle = '#333';
             ctx.font = '16px Arial';
             ctx.textAlign = 'center';
@@ -561,13 +561,13 @@
             ctx.font = '12px Arial';
             ctx.fillText('Arroz, Pollo y Brócoli', 200, 280);
             
-            // Convertir a data URL
+            
             currentImage = canvas.toDataURL('image/png');
             previewImage.src = currentImage;
             previewContainer.style.display = 'block';
             results.style.display = 'none';
             
-            // Scroll hasta la imagen
+            
             previewContainer.scrollIntoView({ behavior: 'smooth' });
             
             console.log('Imagen de ejemplo cargada');
