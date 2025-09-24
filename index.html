@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analizador de Calorías</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(45deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: linear-gradient(45deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            transform: translateY(-2px);
+        }
+
+        .upload-area.dragover {
+            border-color: #4CAF50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .upload-hint {
+            font-size: 0.9rem;
+            color: #999;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .preview-container {
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .results {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .calorie-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .food-items {
+            margin-top: 20px;
+        }
+
+        .food-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .food-item:hover {
+            transform: translateX(5px);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #c62828;
+        }
+
+        .disclaimer {
+            background: #fff3e0;
+            color: #e65100;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 0.9rem;
+            border-left: 4px solid #ff9800;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .calorie-display {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍽️ Analizador de Calorías</h1>
+        
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📷</div>
+            <div class="upload-text">Haz clic aquí o arrastra una foto de tu comida</div>
+            <div class="upload-hint">Soporta JPG, PNG, WebP</div>
+        </div>
+        
+        <input type="file" id="fileInput" accept="image/*" capture="environment">
+        
+        <div style="text-align: center;">
+            <button class="btn" onclick="document.getElementById('fileInput').click()">
+                📁 Seleccionar Archivo
+            </button>
+            <button class="btn" id="cameraBtn">
+                📸 Usar Cámara
+            </button>
+            <button class="btn" onclick="testWithSampleImage()" style="background: linear-gradient(45deg, #4CAF50, #45a049);">
+                🧪 Probar con Imagen de Ejemplo
+            </button>
+        </div>
+        
+        <div class="preview-container" id="previewContainer" style="display: none;">
+            <img id="previewImage" class="preview-image" alt="Vista previa">
+            <div>
+                <button class="btn" id="analyzeBtn">🔍 Analizar Calorías</button>
+            </div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analizando tu comida... ⏳</p>
+        </div>
+        
+        <div class="results" id="results" style="display: none;">
+            <div class="calorie-display" id="calorieDisplay"></div>
+            <div class="food-items" id="foodItems"></div>
+        </div>
+        
+        <div class="disclaimer">
+            <strong>⚠️ Aviso:</strong> Las estimaciones de calorías son aproximadas y se basan en análisis visual. Para mediciones precisas, consulta con un nutricionista o usa herramientas de medición específicas.
+        </div>
+    </div>
+
+    <script>
+        let currentImage = null;
+        
+        
+        const calorieDatabase = {
+           
+            'pollo': 165, 'pechuga de pollo': 165, 'muslo de pollo': 209,
+            'carne': 250, 'bistec': 250, 'carne de res': 250,
+            'cerdo': 242, 'jamón': 145,
+            'pescado': 206, 'salmón': 208, 'atún': 132,
+            
+            
+            'arroz': 130, 'pasta': 131, 'pan': 265,
+            'papa': 77, 'patata': 77, 'papas fritas': 365,
+            'quinoa': 120, 'avena': 68,
+            
+            
+            'brócoli': 34, 'zanahoria': 41, 'tomate': 18,
+            'lechuga': 15, 'cebolla': 40, 'pimiento': 31,
+            'espinaca': 23, 'apio': 16,
+            
+            
+            'manzana': 52, 'banana': 89, 'plátano': 89,
+            'naranja': 47, 'fresa': 32, 'uva': 69,
+            
+           
+            'leche': 42, 'queso': 113, 'yogur': 59,
+            'mantequilla': 717,
+            
+            
+            'huevo': 155, 'aceite': 884, 'azúcar': 387,
+            'chocolate': 546, 'helado': 207,
+            'pizza': 266, 'hamburguesa': 295,
+            'ensalada': 20, 'sopa': 36
+        };
+
+        
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const cameraBtn = document.getElementById('cameraBtn');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+
+        
+        uploadArea.addEventListener('click', (e) => {
+            e.preventDefault();
+            fileInput.click();
+        });
+        
+        uploadArea.addEventListener('dragover', handleDragOver);
+        uploadArea.addEventListener('drop', handleDrop);
+        
+        uploadArea.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        });
+
+        fileInput.addEventListener('change', handleFileSelect);
+        analyzeBtn.addEventListener('click', analyzeImage);
+        
+        
+        cameraBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const newInput = document.createElement('input');
+            newInput.type = 'file';
+            newInput.accept = 'image/*';
+            newInput.capture = 'environment';
+            newInput.onchange = handleFileSelect;
+            newInput.click();
+        });
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            console.log('Archivos arrastrrados:', files.length);
+            
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        function handleFileSelect(e) {
+            console.log('Archivo seleccionado:', e.target.files.length);
+            if (e.target.files && e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        }
+
+        function handleFile(file) {
+            console.log('Procesando archivo:', file.name, file.type);
+            
+            if (!file || !file.type.startsWith('image/')) {
+                showError('Por favor, selecciona un archivo de imagen válido (JPG, PNG, WebP).');
+                return;
+            }
+
+            
+            previewContainer.style.display = 'block';
+            previewImage.src = '';
+            previewImage.alt = 'Cargando imagen...';
+
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                console.log('Imagen cargada exitosamente');
+                currentImage = e.target.result;
+                previewImage.src = currentImage;
+                previewImage.alt = 'Vista previa de la imagen';
+                results.style.display = 'none';
+                
+                
+                previewContainer.scrollIntoView({ behavior: 'smooth' });
+            };
+            
+            reader.onerror = () => {
+                showError('Error al cargar la imagen. Por favor, intenta con otra imagen.');
+                previewContainer.style.display = 'none';
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        async function analyzeImage() {
+            if (!currentImage) return;
+
+            loading.style.display = 'block';
+            results.style.display = 'none';
+            analyzeBtn.disabled = true;
+
+           
+            await simulateAnalysis();
+        }
+
+        async function simulateAnalysis() {
+            
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+           
+            const detectedFoods = simulateFoodDetection();
+            
+            let totalCalories = 0;
+            const foodItems = [];
+
+            detectedFoods.forEach(food => {
+                const calories = Math.round((calorieDatabase[food.name.toLowerCase()] || 100) * food.portion);
+                totalCalories += calories;
+                foodItems.push({
+                    name: food.name,
+                    portion: food.portion,
+                    calories: calories
+                });
+            });
+
+            displayResults(totalCalories, foodItems);
+            
+            loading.style.display = 'none';
+            analyzeBtn.disabled = false;
+        }
+
+        function simulateFoodDetection() {
+           
+            const possibleFoods = [
+                { name: 'Arroz', portion: 1.5 },
+                { name: 'Pollo', portion: 1.2 },
+                { name: 'Brócoli', portion: 0.8 },
+                { name: 'Tomate', portion: 0.5 },
+                { name: 'Aceite', portion: 0.1 }
+            ];
+            
+         
+            const numFoods = Math.floor(Math.random() * 3) + 2;
+            return possibleFoods.slice(0, numFoods);
+        }
+
+        function displayResults(totalCalories, foodItems) {
+            const calorieDisplay = document.getElementById('calorieDisplay');
+            const foodItemsContainer = document.getElementById('foodItems');
+
+            calorieDisplay.innerHTML = `
+                <div style="color: #667eea;">
+                    ${totalCalories} <span style="font-size: 1.5rem;">kcal</span>
+                </div>
+                <div style="font-size: 1rem; color: #666; margin-top: 10px;">
+                    Calorías estimadas totales
+                </div>
+            `;
+
+            foodItemsContainer.innerHTML = '<h3 style="margin-bottom: 15px; color: #333;">🍽️ Alimentos detectados:</h3>';
+            
+            foodItems.forEach(item => {
+                const foodElement = document.createElement('div');
+                foodElement.className = 'food-item';
+                foodElement.innerHTML = `
+                    <div>
+                        <strong>${item.name}</strong>
+                        <div style="font-size: 0.9rem; color: #666;">
+                            Porción: ${item.portion.toFixed(1)}x
+                        </div>
+                    </div>
+                    <div style="font-weight: bold; color: #667eea;">
+                        ${item.calories} kcal
+                    </div>
+                `;
+                foodItemsContainer.appendChild(foodElement);
+            });
+
+            results.style.display = 'block';
+        }
+
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.innerHTML = `<strong>❌ Error:</strong> ${message}`;
+            
+            
+            const existingError = document.querySelector('.error');
+            if (existingError) {
+                existingError.remove();
+            }
+            
+            document.querySelector('.container').insertBefore(errorDiv, previewContainer);
+            
+            
+            setTimeout(() => {
+                if (errorDiv.parentNode) {
+                    errorDiv.remove();
+                }
+            }, 5000);
+        }
+
+       
+        function testWithSampleImage() {
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = 400;
+            canvas.height = 300;
+            const ctx = canvas.getContext('2d');
+            
+          
+            ctx.fillStyle = '#f0f0f0';
+            ctx.fillRect(0, 0, 400, 300);
+            
+           
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.ellipse(200, 200, 150, 120, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#ddd';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            
+            ctx.fillStyle = '#f4e4a6';
+            ctx.beginPath();
+            ctx.ellipse(160, 180, 60, 40, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            
+            ctx.fillStyle = '#d2691e';
+            ctx.beginPath();
+            ctx.ellipse(240, 160, 40, 30, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            
+            ctx.fillStyle = '#228b22';
+            ctx.beginPath();
+            ctx.ellipse(180, 220, 25, 20, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.ellipse(220, 210, 20, 15, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            
+            ctx.fillStyle = '#333';
+            ctx.font = '16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('🍽️ Imagen de Ejemplo', 200, 50);
+            ctx.font = '12px Arial';
+            ctx.fillText('Arroz, Pollo y Brócoli', 200, 280);
+            
+            
+            currentImage = canvas.toDataURL('image/png');
+            previewImage.src = currentImage;
+            previewContainer.style.display = 'block';
+            results.style.display = 'none';
+            
+            
+            previewContainer.scrollIntoView({ behavior: 'smooth' });
+            
+            console.log('Imagen de ejemplo cargada');
+        }
+    </script>
+</body>
+</html>
